@@ -1,0 +1,121 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Client {
+  id              String     @id @default(cuid())
+  companyName     String
+  contactName     String
+  email           String
+  phone           String?
+  platform        String     @default("Shopify")
+  monthlyRetainer Int?
+  setupFee        Int?
+  status          String     @default("ACTIVE")
+  listSize        Int?
+  revenueTarget   Int?
+  startDate       DateTime   @default(now())
+  website         String?
+  notes           String?
+  campaigns       Campaign[]
+  flows           Flow[]
+  createdAt       DateTime   @default(now())
+
+  @@map("as_clients")
+}
+
+model Campaign {
+  id        String    @id @default(cuid())
+  name      String
+  clientId  String
+  client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type      String    @default("PROMO")
+  status    String    @default("DRAFT")
+  subject   String?
+  sendDate  DateTime?
+  openRate  Float?
+  clickRate Float?
+  revenue   Int?
+  notes     String?
+  createdAt DateTime  @default(now())
+
+  @@map("as_campaigns")
+}
+
+model Flow {
+  id               String   @id @default(cuid())
+  name             String
+  clientId         String
+  client           Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type             String   @default("WELCOME")
+  status           String   @default("DRAFT")
+  revenueGenerated Int?
+  emailCount       Int?
+  notes            String?
+  createdAt        DateTime @default(now())
+
+  @@map("as_flows")
+}
+
+model Lead {
+  id             String   @id @default(cuid())
+  name           String
+  email          String?
+  phone          String?
+  company        String?
+  platform       String?
+  monthlyRevenue Int?
+  source         String?
+  stage          String   @default("NEW")
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  @@map("as_leads")
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  title     String
+  amount    Int
+  purpose   String?
+  month     String
+  createdAt DateTime @default(now())
+
+  @@map("as_expenses")
+}
+
+model AgentConversation {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+  @@map("as_agent_conversations")
+}
+
+model AgentMemory {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("as_agent_memory")
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("as_settings")
+}
